@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZENO — Fashion That Moves With You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0a0a0a;
+  --white:#ffffff;
+  --off:#f5f4f2;
+  --stone:#c9c2b8;
+  --mid:#8a8a8a;
+  --line:#e4e1db;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--off);
+  color:var(--black);
+  overflow-x:hidden;
+  font-weight:400;
+}
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+.mono{font-family:'JetBrains Mono',monospace;letter-spacing:.03em;}
+.display{font-family:'Bodoni Moda',serif;}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
+}
+
+/* ===== Announcement bar ===== */
+.announce{
+  background:var(--black);color:var(--white);
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;letter-spacing:.08em;
+  display:flex;align-items:center;justify-content:center;
+  height:36px;position:relative;z-index:60;overflow:hidden;
+}
+.announce-track{display:flex;align-items:center;justify-content:center;}
+.announce-msg{opacity:1;transition:opacity .5s var(--ease);}
+.announce-msg.fade{opacity:0;}
+.announce-links{position:absolute;right:20px;display:flex;gap:18px;font-size:10px;}
+.announce-links a{opacity:.7;transition:opacity .25s var(--ease);}
+.announce-links a:hover{opacity:1;}
+@media (max-width:768px){.announce-links{display:none;}}
+
+/* ===== Nav ===== */
+.nav{
+  position:sticky;top:0;z-index:55;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 40px;
+  background:transparent;
+  transition:background .4s var(--ease), padding .4s var(--ease), box-shadow .4s var(--ease);
+}
+.nav.scrolled{
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);
+  padding:14px 40px;
+  box-shadow:0 1px 0 var(--line);
+}
+.nav-side{display:flex;align-items:center;gap:26px;flex:1;}
+.nav-links a{font-size:12px;letter-spacing:.09em;text-transform:uppercase;position:relative;padding-bottom:3px;}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:currentColor;transition:width .3s var(--ease);}
+.nav-links a:hover::after{width:100%;}
+.logo{
+  font-family:'Bodoni Moda',serif;font-size:26px;font-weight:600;
+  letter-spacing:.14em;text-align:center;flex:0 0 auto;
+}
+.nav-icons{display:flex;gap:20px;align-items:center;justify-content:flex-end;flex:1;}
+.nav-icons button{position:relative;}
+.icon-badge{
+  position:absolute;top:-8px;right:-10px;background:var(--black);color:var(--white);
+  font-size:9px;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+}
+.hamburger{display:none;}
+@media (max-width:900px){
+  .nav-links{display:none;}
+  .hamburger{display:block;}
+  .nav{padding:16px 20px;}
+  .logo{font-size:20px;}
+}
+
+svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.4;}
+
+/* ===== Mobile menu ===== */
+.mobile-menu{
+  position:fixed;inset:0;background:var(--white);z-index:100;
+  transform:translateX(-100%);transition:transform .5s var(--ease);
+  display:flex;flex-direction:column;padding:30px;
+}
+.mobile-menu.open{transform:translateX(0);}
+.mobile-menu a{font-family:'Bodoni Moda',serif;font-size:30px;padding:14px 0;border-bottom:1px solid var(--line);}
+.mobile-menu-close{align-self:flex-end;font-size:28px;margin-bottom:20px;}
+
+/* ===== Hero ===== */
+.hero{position:relative;background:var(--off);}
+.hero-img-wrap{width:100%;display:flex;justify-content:center;align-items:center;background:#eeece7;}
+.hero-img-wrap img{width:100%;height:auto;object-fit:contain;clip-path:inset(0 0 0 100%);animation:wipeReveal 1.3s var(--ease) forwards .15s;}
+@keyframes wipeReveal{to{clip-path:inset(0 0 0 0);}}
+@keyframes reveal{from{opacity:0;transform:scale(1.02);}to{opacity:1;transform:scale(1);}}
+.hero-desktop{display:block;}
+.hero-mobile{display:none;}
+@media (max-width:768px){
+  .hero-desktop{display:none;}
+  .hero-mobile{display:block;}
+}
+.hero-ctas{
+  display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
+  padding:26px 20px 40px;
+  opacity:0;animation:fadeUp .9s var(--ease) forwards .7s;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.btn{
+  padding:15px 32px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  transition:all .35s var(--ease);
+  position:relative;overflow:hidden;
+  display:inline-block;
+}
+.ripple{
+  position:absolute;border-radius:50%;background:rgba(150,150,150,.45);
+  transform:scale(0);pointer-events:none;animation:rippleAnim .7s var(--ease) forwards;
+}
+@keyframes rippleAnim{to{transform:scale(3);opacity:0;}}
+.magnetic{transition:transform .25s var(--ease);will-change:transform;}
+.btn-primary{background:var(--black);color:var(--white);}
+.btn-primary:hover{background:#262626;}
+.btn-outline{border:1px solid var(--black);}
+.btn-outline:hover{background:var(--black);color:var(--white);}
+
+/* ===== Section shell ===== */
+section{padding:90px 40px;}
+@media (max-width:768px){section{padding:56px 20px;}}
+.section-head{text-align:center;margin-bottom:56px;}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;color:var(--mid);text-transform:uppercase;margin-bottom:10px;}
+.section-title{font-family:'Bodoni Moda',serif;font-size:clamp(28px,4vw,44px);font-weight:500;}
+
+.reveal-on-scroll{opacity:0;transform:translateY(30px);transition:opacity .8s var(--ease), transform .8s var(--ease);}
+.reveal-on-scroll.in{opacity:1;transform:translateY(0);}
+.stagger-item{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease), transform .7s var(--ease);}
+.stagger-item.in{opacity:1;transform:translateY(0);}
+.tilt-wrap{perspective:900px;}
+.product-media, .cat-card{transition:transform .35s var(--ease), box-shadow .35s var(--ease);transform-style:preserve-3d;will-change:transform;}
+
+/* ===== Categories ===== */
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--line);}
+.cat-card{
+  background:var(--black);color:var(--white);aspect-ratio:3/4;position:relative;overflow:hidden;
+  display:flex;align-items:flex-end;padding:26px;
+}
+.cat-card .cat-tint{position:absolute;inset:0;background:linear-gradient(160deg,#1c1c1c,#050505);transition:transform .7s var(--ease);}
+.cat-card:hover .cat-tint{transform:scale(1.08);}
+.cat-card span{position:relative;font-family:'Bodoni Moda',serif;font-size:22px;letter-spacing:.03em;display:flex;align-items:center;gap:8px;}
+.cat-card .arrow{transition:transform .35s var(--ease);}
+.cat-card:hover .arrow{transform:translateX(6px);}
+@media (max-width:768px){.cat-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* ===== Promo banner ===== */
+.promo{position:relative;background:#111;}
+.promo-img-wrap{width:100%;display:flex;justify-content:center;align-items:center;background:#111;}
+.promo-img-wrap img{width:100%;height:auto;object-fit:contain;}
+.promo-desktop{display:block;}
+.promo-mobile{display:none;}
+@media (max-width:768px){
+  .promo-desktop{display:none;}
+  .promo-mobile{display:block;}
+}
+.promo-overlay{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;
+  padding:36px 50px;background:var(--black);
+  color:var(--white);
+}
+.promo-overlay .eyebrow{color:rgba(255,255,255,.7);}
+.promo-overlay h2{font-family:'Bodoni Moda',serif;font-size:clamp(30px,5vw,54px);margin-bottom:18px;}
+
+/* ===== Product grid ===== */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;}
+@media (max-width:900px){.grid-4{grid-template-columns:repeat(2,1fr);gap:18px;}}
+.product-card{position:relative;}
+.product-media{
+  aspect-ratio:3/4;background:linear-gradient(155deg,#eae8e3,#d8d5cd);position:relative;overflow:hidden;
+}
+.product-media .swap{position:absolute;inset:0;background:linear-gradient(155deg,#dedad1,#c3beb3);opacity:0;transition:opacity .5s var(--ease);}
+.product-card:hover .swap{opacity:1;}
+.product-media .garment{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9c968a;
+}
+.badge{
+  position:absolute;top:12px;left:12px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;
+  padding:5px 9px;background:var(--black);color:var(--white);
+}
+.badge.sale{background:#3a3a3a;}
+.wish-btn{
+  position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.85);
+  display:flex;align-items:center;justify-content:center;transition:transform .25s var(--ease);
+}
+.wish-btn:hover{transform:scale(1.08);}
+.wish-btn.active svg{fill:var(--black);}
+.quick-add{
+  position:absolute;left:12px;right:12px;bottom:12px;background:var(--black);color:var(--white);
+  font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:12px;text-align:center;
+  transform:translateY(14px);opacity:0;transition:all .35s var(--ease);
+}
+.product-card:hover .quick-add{transform:translateY(0);opacity:1;}
+.product-info{padding-top:14px;display:flex;justify-content:space-between;align-items:flex-start;}
+.product-info h3{font-size:14px;font-weight:500;margin-bottom:4px;}
+.product-price{font-family:'JetBrains Mono',monospace;font-size:13px;display:flex;gap:8px;align-items:center;}
+.product-price .old{text-decoration:line-through;color:var(--mid);font-size:12px;}
+.rating{font-size:11px;color:var(--mid);margin-top:3px;}
+
+/* ===== Trending slider ===== */
+.slider-wrap{overflow:hidden;}
+.slider{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none;}
+.slider::-webkit-scrollbar{display:none;}
+.slider .product-card{min-width:260px;scroll-snap-align:start;flex:0 0 auto;}
+.slider-controls{display:flex;justify-content:center;gap:14px;margin-top:24px;}
+.slider-controls button{width:38px;height:38px;border:1px solid var(--black);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .3s var(--ease);}
+.slider-controls button:hover{background:var(--black);color:var(--white);}
+
+/* ===== Lookbook ===== */
+.lookbook{background:var(--black);color:var(--white);text-align:center;padding:100px 40px;}
+.lookbook .eyebrow{color:var(--stone);}
+.lookbook h2{font-family:'Bodoni Moda',serif;font-size:clamp(32px,6vw,64px);margin:16px 0 22px;}
+.lookbook p{color:#c9c9c9;line-height:1.7;font-size:15px;margin:0 auto 30px;max-width:46ch;}
+@media (max-width:768px){.lookbook{padding:70px 24px;}}
+
+/* ===== Reviews ===== */
+.reviews-track{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;}
+.reviews-track::-webkit-scrollbar{display:none;}
+.review-card{
+  min-width:300px;scroll-snap-align:start;background:var(--white);border:1px solid var(--line);padding:30px;flex:0 0 auto;
+}
+.stars{color:var(--black);letter-spacing:2px;margin-bottom:14px;font-size:14px;}
+.verified{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--mid);margin-top:16px;text-transform:uppercase;letter-spacing:.05em;}
+
+/* ===== Instagram grid ===== */
+.insta-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;}
+.insta-grid div{aspect-ratio:1;background:linear-gradient(160deg,#e2ded6,#c7c2b7);position:relative;overflow:hidden;cursor:pointer;}
+.insta-grid div::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .3s var(--ease);}
+.insta-grid div:hover::after{background:rgba(0,0,0,.25);}
+@media (max-width:768px){.insta-grid{grid-template-columns:repeat(3,1fr);}}
+
+/* ===== Newsletter ===== */
+.newsletter{background:var(--black);color:var(--white);text-align:center;}
+.newsletter h2{font-family:'Bodoni Moda',serif;font-size:clamp(26px,4vw,46px);margin-bottom:16px;}
+.newsletter p{color:#bdbdbd;margin-bottom:34px;}
+.news-form{display:flex;max-width:440px;margin:0 auto;border-bottom:1px solid #555;}
+.news-form input{
+  flex:1;background:transparent;border:none;color:var(--white);padding:14px 4px;font-size:14px;
+}
+.news-form input::placeholder{color:#888;}
+.news-form button{padding:14px 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--white);}
+
+/* ===== Footer ===== */
+footer{background:var(--off);border-top:1px solid var(--line);padding:70px 40px 30px;}
+.foot-grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:30px;margin-bottom:50px;}
+.foot-grid h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px;}
+.foot-grid a{display:block;font-size:13px;color:#454545;padding:5px 0;transition:color .25s var(--ease);}
+.foot-grid a:hover{color:var(--black);}
+.foot-logo{font-family:'Bodoni Moda',serif;font-size:24px;letter-spacing:.1em;margin-bottom:14px;}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;border-top:1px solid var(--line);padding-top:24px;font-size:11px;color:var(--mid);}
+.socials{display:flex;gap:14px;}
+@media (max-width:900px){.foot-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* ===== Cart drawer ===== */
+.overlay-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:90;opacity:0;pointer-events:none;transition:opacity .4s var(--ease);}
+.overlay-bg.show{opacity:1;pointer-events:auto;}
+.cart-drawer{
+  position:fixed;top:0;right:0;height:100%;width:400px;max-width:90vw;background:var(--white);z-index:95;
+  transform:translateX(100%);transition:transform .5s var(--ease);display:flex;flex-direction:column;
+}
+.cart-drawer.open{transform:translateX(0);}
+.cart-head{display:flex;justify-content:space-between;align-items:center;padding:22px 24px;border-bottom:1px solid var(--line);}
+.cart-head h3{font-family:'Bodoni Moda',serif;font-size:20px;}
+.cart-items{flex:1;overflow-y:auto;padding:20px 24px;}
+.cart-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);}
+.cart-item .thumb{width:70px;height:88px;background:linear-gradient(155deg,#eae8e3,#d8d5cd);flex:0 0 auto;}
+.cart-item-info{flex:1;}
+.cart-item-info h4{font-size:13px;margin-bottom:4px;}
+.qty-row{display:flex;align-items:center;gap:10px;margin-top:8px;}
+.qty-row button{width:24px;height:24px;border:1px solid var(--line);}
+.cart-empty{text-align:center;color:var(--mid);padding:60px 0;font-size:13px;}
+.cart-foot{padding:22px 24px;border-top:1px solid var(--line);}
+.cart-foot .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;}
+.cart-foot .row.total{font-size:16px;font-weight:600;margin-top:14px;}
+
+/* ===== Search overlay ===== */
+.search-overlay{
+  position:fixed;inset:0;background:var(--white);z-index:98;transform:translateY(-100%);transition:transform .5s var(--ease);
+  padding:60px 40px;
+}
+.search-overlay.open{transform:translateY(0);}
+.search-overlay input{
+  width:100%;font-family:'Bodoni Moda',serif;font-size:clamp(22px,4vw,40px);border:none;border-bottom:1px solid var(--black);
+  padding:14px 0;background:transparent;
+}
+.search-close{position:absolute;top:26px;right:34px;font-size:26px;}
+.search-suggestions{margin-top:30px;display:flex;flex-wrap:wrap;gap:10px;}
+.search-suggestions span{font-family:'JetBrains Mono',monospace;font-size:11px;border:1px solid var(--line);padding:8px 14px;}
+
+/* ===== Toast ===== */
+.toast{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--black);color:var(--white);
+  padding:14px 24px;font-size:12px;letter-spacing:.06em;z-index:120;opacity:0;transition:all .35s var(--ease);pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.skeleton{background:linear-gradient(90deg,#eae8e3 25%,#ddd9d0 37%,#eae8e3 63%);background-size:400% 100%;animation:sk 1.4s ease infinite;}
+@keyframes sk{0%{background-position:100% 0;}100%{background-position:0 0;}}
+</style>
+</head>
+<body>
+
+<!-- Announcement bar -->
+<div class="announce">
+  <div class="announce-track mono">
+    <span class="announce-msg" id="announceMsg">FREE SHIPPING OVER ৳1500</span>
+  </div>
+  <div class="announce-links">
+    <a href="#">Track Order</a><a href="#">Help</a><a href="#">Download App</a>
+  </div>
+</div>
+
+<!-- Nav -->
+<nav class="nav" id="nav">
+  <div class="nav-side nav-links">
+    <a href="#">Men</a><a href="#">Women</a><a href="#new">New Arrivals</a><a href="#collection">Collection</a><a href="#">Accessories</a><a href="#" style="color:#a33">Sale</a>
+  </div>
+  <button class="hamburger" onclick="toggleMenu(true)">
+    <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="logo">ZENO</div>
+  <div class="nav-icons">
+    <button onclick="toggleSearch(true)" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+    <button aria-label="Wishlist" onclick="showToast('Wishlist opened')"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>
+    <button aria-label="Account" onclick="showToast('Account panel is a demo in this preview')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></button>
+    <button aria-label="Cart" onclick="toggleCart(true)">
+      <svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M6 6L4.5 2H2"/></svg>
+      <span class="icon-badge" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <div class="mobile-menu-close" onclick="toggleMenu(false)">&times;</div>
+  <a href="#">Men</a><a href="#">Women</a><a href="#new">New Arrivals</a><a href="#collection">Collection</a><a href="#">Accessories</a><a href="#" style="color:#a33">Sale</a>
+</div>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="hero-img-wrap hero-desktop">
+    <img src="https://raw.githubusercontent.com/jamil478/My-sobi-/refs/heads/main/file_000000002fd882088a0e69e58ac7ce4a.png" alt="ZENO new season desktop banner" fetchpriority="high">
+  </div>
+  <div class="hero-img-wrap hero-mobile">
+    <img src="https://raw.githubusercontent.com/jamil478/My-sobi-/refs/heads/main/file_000000003ff88208ba5d2b6f2db74976.png" alt="ZENO new season mobile banner" fetchpriority="high">
+  </div>
+  <div class="hero-ctas">
+    <a class="btn btn-primary magnetic" href="#collection">Shop Now</a>
+    <a class="btn btn-outline magnetic" href="#collection">Explore Collection</a>
+    <a class="btn btn-outline magnetic" href="#new">New Arrivals</a>
+  </div>
+</header>
+
+<!-- Categories -->
+<section class="reveal-on-scroll">
+  <div class="section-head">
+    <div class="eyebrow">Shop by category</div>
+    <h2 class="section-title">Made for every day</h2>
+  </div>
+  <div class="cat-grid">
+    <div class="cat-card"><div class="cat-tint"></div><span>Men <svg class="arrow" viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></div>
+    <div class="cat-card"><div class="cat-tint"></div><span>Women <svg class="arrow" viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></div>
+    <div class="cat-card"><div class="cat-tint"></div><span>Kids <svg class="arrow" viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></div>
+    <div class="cat-card"><div class="cat-tint"></div><span>Accessories <svg class="arrow" viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></div>
+  </div>
+</section>
+
+<!-- Third promotional banner -->
+<div class="promo reveal-on-scroll">
+  <div class="promo-img-wrap promo-desktop">
+    <img loading="lazy" src="https://raw.githubusercontent.com/jamil478/My-sobi-/5a0e64ec23e9b5776d6f55a175d1e6cc364232af/file_00000000aef88208bee733734d8c2fe6.png" alt="ZENO new collection desktop banner">
+  </div>
+  <div class="promo-img-wrap promo-mobile">
+    <img loading="lazy" src="https://raw.githubusercontent.com/jamil478/My-sobi-/refs/heads/main/file_0000000098f4820882e9a27ad8033ba7.png" alt="ZENO new collection mobile banner">
+  </div>
+  <div class="promo-overlay">
+    <div class="eyebrow">New Season</div>
+    <h2>New Vibes</h2>
+    <a class="btn" style="background:#fff;color:#000;width:fit-content;" href="#collection">Explore Collection</a>
+  </div>
+</div>
+
+<!-- Featured Collection -->
+<section id="collection" class="reveal-on-scroll">
+  <div class="section-head">
+    <div class="eyebrow">Featured</div>
+    <h2 class="section-title">This Season's Collection</h2>
+  </div>
+  <div class="grid-4" id="featuredGrid"></div>
+</section>
+
+<!-- Best Sellers -->
+<section id="new" class="reveal-on-scroll" style="background:#eeece7;">
+  <div class="section-head">
+    <div class="eyebrow">Fan favorites</div>
+    <h2 class="section-title">Best Sellers</h2>
+  </div>
+  <div class="grid-4" id="bestGrid"></div>
+</section>
+
+<!-- Trending Now -->
+<section class="reveal-on-scroll">
+  <div class="section-head">
+    <div class="eyebrow">Right now</div>
+    <h2 class="section-title">Trending</h2>
+  </div>
+  <div class="slider-wrap">
+    <div class="slider" id="trendSlider"></div>
+  </div>
+  <div class="slider-controls">
+    <button onclick="scrollSlider(-1)" aria-label="Previous"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <button onclick="scrollSlider(1)" aria-label="Next"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><polyline points="9 18 15 12 9 6"/></svg></button>
+  </div>
+</section>
+
+<!-- Lookbook -->
+<div class="lookbook reveal-on-scroll">
+  <div class="eyebrow">The Lookbook</div>
+  <h2 class="display">Quiet Confidence</h2>
+  <p>Tailored silhouettes, considered fabrics, and a palette that never shouts. This is dressing for the room you walk into, not the one you're leaving.</p>
+  <a class="btn btn-outline" style="border-color:#fff;color:#fff;display:inline-block;" href="#collection">View the Edit</a>
+</div>
+
+<!-- Reviews -->
+<section class="reveal-on-scroll">
+  <div class="section-head">
+    <div class="eyebrow">Trusted by thousands</div>
+    <h2 class="section-title">Customer Reviews</h2>
+  </div>
+  <div class="reviews-track" id="reviewsTrack"></div>
+</section>
+
+<!-- Instagram -->
+<section class="reveal-on-scroll" style="padding-bottom:0;">
+  <div class="section-head">
+    <div class="eyebrow">@zeno.official</div>
+    <h2 class="section-title">Shop the Feed</h2>
+  </div>
+</section>
+<div class="insta-grid reveal-on-scroll">
+  <div></div><div></div><div></div><div></div><div></div><div></div>
+</div>
+
+<!-- Newsletter -->
+<section class="newsletter reveal-on-scroll">
+  <h2>Stay in the loop</h2>
+  <p>New drops, early access, and quiet luxury — straight to your inbox.</p>
+  <form class="news-form" onsubmit="event.preventDefault(); showToast('Subscribed — welcome to ZENO');this.reset();">
+    <input type="email" placeholder="Your email address" required>
+    <button type="submit">Subscribe</button>
+  </form>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="foot-logo display">ZENO</div>
+      <p style="font-size:13px;color:#555;max-width:32ch;line-height:1.6;">Minimal fashion, made to last. Designed in-house, worn everywhere.</p>
+    </div>
+    <div>
+      <h4>Customer Care</h4>
+      <a href="#">Shipping</a><a href="#">Returns</a><a href="#">FAQ</a><a href="#">Contact</a>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <a href="#">About</a><a href="#">Privacy Policy</a><a href="#">Terms</a>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <a href="mailto:hello@zeno.com">hello@zeno.com</a><a href="tel:+8800000000">+880 000 000</a>
+    </div>
+    <div>
+      <h4>Follow</h4>
+      <div class="socials">
+        <a href="#" aria-label="Instagram"><svg style="width:17px;height:17px" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+        <a href="#" aria-label="Facebook"><svg style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 ZENO. All rights reserved.</span>
+    <span>Visa · Mastercard · bKash · Nagad · COD</span>
+  </div>
+</footer>
+
+<!-- Cart Drawer -->
+<div class="overlay-bg" id="overlayBg" onclick="closeAll()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-head">
+    <h3>Your Bag</h3>
+    <button onclick="toggleCart(false)" style="font-size:22px;">&times;</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="row"><span>Subtotal</span><span id="cartSubtotal">৳0</span></div>
+    <div class="row"><span>Shipping</span><span>Free</span></div>
+    <div class="row total"><span>Total</span><span id="cartTotal">৳0</span></div>
+    <a class="btn btn-primary" style="display:block;text-align:center;margin-top:14px;" href="#" onclick="event.preventDefault();showToast('Checkout is a demo in this preview')">Checkout</a>
+  </div>
+</div>
+
+<!-- Search overlay -->
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-close" onclick="toggleSearch(false)">&times;</div>
+  <input type="text" id="searchInput" placeholder="Search products..." oninput="filterSearch(this.value)">
+  <div class="search-suggestions" id="searchSuggestions"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Product data ---------- */
+const products = [
+  {id:1,name:'Oversized Wool Coat',price:4890,old:null,badge:'New',rating:'★★★★★ (128)'},
+  {id:2,name:'Essential Crewneck',price:1450,old:1890,badge:'Sale',rating:'★★★★☆ (86)'},
+  {id:3,name:'Tailored Trouser',price:2690,old:null,badge:null,rating:'★★★★★ (54)'},
+  {id:4,name:'Structured Overshirt',price:3190,old:null,badge:'New',rating:'★★★★☆ (39)'},
+  {id:5,name:'Minimal Trench',price:5290,old:null,badge:null,rating:'★★★★★ (71)'},
+  {id:6,name:'Boxy Denim Jacket',price:3690,old:4290,badge:'Sale',rating:'★★★★☆ (63)'},
+  {id:7,name:'Relaxed Chino',price:2190,old:null,badge:null,rating:'★★★★★ (44)'},
+  {id:8,name:'Merino Turtleneck',price:2890,old:null,badge:'New',rating:'★★★★☆ (28)'}
+];
+const reviews = [
+  {name:'Rafiq A.',text:'The fit and fabric feel genuinely premium. Fastest delivery I have had from a local brand.'},
+  {name:'Nusrat J.',text:'Ordered the trench — looks even better in person. Packaging felt very high-end too.'},
+  {name:'Tanvir H.',text:'Been buying from ZENO for a year now. Quality never drops, sizing is consistent.'},
+  {name:'Farhana K.',text:'Customer support helped me exchange a size in two days flat. Will shop again.'}
+];
+
+function money(n){return '৳'+n.toLocaleString('en-IN');}
+
+function productCard(p){
+  return `<div class="product-card">
+    <div class="product-media">
+      <div class="swap"></div>
+      <div class="garment"><svg viewBox="0 0 24 24" style="width:56px;height:56px;stroke:#9c968a;fill:none;stroke-width:1"><path d="M8 4l-5 3 2 3 3-1v11h8V9l3 1 2-3-5-3-2 2-4-2z"/></svg></div>
+      ${p.badge?`<div class="badge ${p.badge==='Sale'?'sale':''}">${p.badge}</div>`:''}
+      <button class="wish-btn" onclick="toggleWish(this,${p.id})" aria-label="Add to wishlist"><svg viewBox="0 0 24 24" style="stroke:#0a0a0a;width:17px;height:17px"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>
+      <button class="quick-add" onclick="addToCart(${p.id})">Quick Add</button>
+    </div>
+    <div class="product-info">
+      <div>
+        <h3>${p.name}</h3>
+        <div class="rating">${p.rating}</div>
+      </div>
+      <div class="product-price">${p.old?`<span class="old">${money(p.old)}</span>`:''}<span>${money(p.price)}</span></div>
+    </div>
+  </div>`;
+}
+
+document.getElementById('featuredGrid').innerHTML = products.slice(0,4).map(productCard).join('');
+document.getElementById('bestGrid').innerHTML = products.slice(4,8).map(productCard).join('');
+document.getElementById('trendSlider').innerHTML = products.map(productCard).join('');
+document.getElementById('reviewsTrack').innerHTML = reviews.map(r=>`
+  <div class="review-card">
+    <div class="stars">★★★★★</div>
+    <p style="font-size:14px;line-height:1.6;color:#333;">"${r.text}"</p>
+    <div class="verified">
+      <svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:#0a0a0a"><polyline points="20 6 9 17 4 12"/></svg>
+      Verified — ${r.name}
+    </div>
+  </div>`).join('');
+
+document.getElementById('searchSuggestions').innerHTML = products.slice(0,6).map(p=>`<span>${p.name}</span>`).join('');
+
+/* ---------- Cart ---------- */
+let cart = JSON.parse(localStorage.getItem('zeno_cart')||'[]');
+let wish = JSON.parse(localStorage.getItem('zeno_wish')||'[]');
+
+function saveCart(){localStorage.setItem('zeno_cart',JSON.stringify(cart));renderCart();}
+function addToCart(id){
+  const existing = cart.find(c=>c.id===id);
+  if(existing){existing.qty++;}else{cart.push({id,qty:1});}
+  saveCart();
+  showToast('Added to bag');
+}
+function changeQty(id,delta){
+  const item = cart.find(c=>c.id===id);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty<=0) cart = cart.filter(c=>c.id!==id);
+  saveCart();
+}
+function renderCart(){
+  const wrap = document.getElementById('cartItems');
+  document.getElementById('cartCount').textContent = cart.reduce((s,c)=>s+c.qty,0);
+  if(cart.length===0){
+    wrap.innerHTML = '<div class="cart-empty">Your bag is empty.<br>Start exploring the collection.</div>';
+    document.getElementById('cartSubtotal').textContent = money(0);
+    document.getElementById('cartTotal').textContent = money(0);
+    return;
+  }
+  let subtotal = 0;
+  wrap.innerHTML = cart.map(c=>{
+    const p = products.find(x=>x.id===c.id);
+    subtotal += p.price*c.qty;
+    return `<div class="cart-item">
+      <div class="thumb"></div>
+      <div class="cart-item-info">
+        <h4>${p.name}</h4>
+        <div class="mono" style="font-size:12px;">${money(p.price)}</div>
+        <div class="qty-row">
+          <button onclick="changeQty(${p.id},-1)">-</button>
+          <span>${c.qty}</span>
+          <button onclick="changeQty(${p.id},1)">+</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('cartSubtotal').textContent = money(subtotal);
+  document.getElementById('cartTotal').textContent = money(subtotal);
+}
+renderCart();
+
+function toggleWish(btn,id){
+  btn.classList.toggle('active');
+  if(wish.includes(id)) wish = wish.filter(w=>w!==id);
+  else wish.push(id);
+  localStorage.setItem('zeno_wish',JSON.stringify(wish));
+}
+
+/* ---------- UI controls ---------- */
+function toggleCart(open){
+  document.getElementById('cartDrawer').classList.toggle('open',open);
+  document.getElementById('overlayBg').classList.toggle('show',open);
+}
+function toggleMenu(open){
+  document.getElementById('mobileMenu').classList.toggle('open',open);
+}
+function toggleSearch(open){
+  document.getElementById('searchOverlay').classList.toggle('open',open);
+  if(open) setTimeout(()=>document.getElementById('searchInput').focus(),400);
+}
+function closeAll(){toggleCart(false);}
+function filterSearch(val){
+  const filtered = products.filter(p=>p.name.toLowerCase().includes(val.toLowerCase()));
+  document.getElementById('searchSuggestions').innerHTML = (val?filtered:products.slice(0,6)).map(p=>`<span>${p.name}</span>`).join('') || '<span>No results</span>';
+}
+function scrollSlider(dir){
+  document.getElementById('trendSlider').scrollBy({left:dir*300,behavior:'smooth'});
+}
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ---------- Announcement bar rotation ---------- */
+const announceMsgs = ['FREE SHIPPING OVER ৳1500','EASY 15-DAY RETURNS','NEW SEASON NOW LIVE','DOWNLOAD THE APP'];
+let announceIdx = 0;
+const announceEl = document.getElementById('announceMsg');
+setInterval(()=>{
+  announceEl.classList.add('fade');
+  setTimeout(()=>{
+    announceIdx = (announceIdx+1)%announceMsgs.length;
+    announceEl.textContent = announceMsgs[announceIdx];
+    announceEl.classList.remove('fade');
+  },500);
+},3500);
+
+/* ---------- Scroll effects ---------- */
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>40);
+});
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+},{threshold:.12});
+document.querySelectorAll('.reveal-on-scroll').forEach(el=>io.observe(el));
+
+/* ---------- Staggered reveal for grid cards ---------- */
+const staggerIO = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const i = [...e.target.parentElement.children].indexOf(e.target);
+      e.target.style.transitionDelay = (i*90)+'ms';
+      e.target.classList.add('in');
+      staggerIO.unobserve(e.target);
+    }
+  });
+},{threshold:.15});
+function armStagger(){
+  document.querySelectorAll('#featuredGrid .product-card, #bestGrid .product-card, .cat-grid .cat-card').forEach(el=>{
+    el.classList.add('stagger-item');
+    staggerIO.observe(el);
+  });
+}
+armStagger();
+
+/* ---------- Button ripple ---------- */
+document.querySelectorAll('.btn').forEach(btn=>{
+  btn.addEventListener('click',function(e){
+    const rect = this.getBoundingClientRect();
+    const r = document.createElement('span');
+    const size = Math.max(rect.width,rect.height);
+    r.className = 'ripple';
+    r.style.width = r.style.height = size+'px';
+    r.style.left = (e.clientX-rect.left-size/2)+'px';
+    r.style.top = (e.clientY-rect.top-size/2)+'px';
+    this.appendChild(r);
+    setTimeout(()=>r.remove(),700);
+  });
+});
+
+/* ---------- Magnetic buttons ---------- */
+document.querySelectorAll('.magnetic').forEach(el=>{
+  el.addEventListener('mousemove',function(e){
+    const rect = this.getBoundingClientRect();
+    const x = e.clientX-rect.left-rect.width/2;
+    const y = e.clientY-rect.top-rect.height/2;
+    this.style.transform = `translate(${x*0.18}px, ${y*0.35}px)`;
+  });
+  el.addEventListener('mouseleave',function(){
+    this.style.transform = 'translate(0,0)';
+  });
+});
+
+/* ---------- 3D tilt on product / category cards ---------- */
+document.querySelectorAll('.product-media, .cat-card').forEach(el=>{
+  el.addEventListener('mousemove',function(e){
+    const rect = this.getBoundingClientRect();
+    const px = (e.clientX-rect.left)/rect.width-0.5;
+    const py = (e.clientY-rect.top)/rect.height-0.5;
+    this.style.transform = `rotateY(${px*8}deg) rotateX(${-py*8}deg) scale(1.02)`;
+  });
+  el.addEventListener('mouseleave',function(){
+    this.style.transform = 'rotateY(0) rotateX(0) scale(1)';
+  });
+});
+</script>
+</body>
+</html>
